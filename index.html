@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Wellness & Fitness Log</title>
+<style>
+  :root{
+    --cream:#F6F4F0;
+    --sage:#4E6E58;
+    --sage-dark:#354E3D;
+    --coral:#D96B43;
+    --ink:#242522;
+    --line:#D3CBB9;
+    --card:#FFFFFF;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:40px 16px;
+  }
+
+  h1, h2{
+    font-family:Georgia, 'Times New Roman', serif;
+    margin:0;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:920px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:32px;
+  }
+
+  header .eyebrow{
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--sage-dark);
+    font-weight:600;
+  }
+
+  header h1{
+    font-size:2.4rem;
+    margin:8px 0 6px;
+    color:var(--sage-dark);
+  }
+
+  header p{
+    color:#686457;
+    font-size:.98rem;
+    max-width:540px;
+    margin:0 auto;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:28px;
+  }
+
+  .card h2{
+    font-size:1.15rem;
+    color:var(--sage-dark);
+    margin-bottom:18px;
+    border-bottom:2px solid var(--sage);
+    padding-bottom:10px;
+  }
+
+  label{
+    display:block;
+    font-size:.82rem;
+    font-weight:600;
+    color:#4A4A42;
+    margin:14px 0 6px;
+  }
+
+  input, select{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:.95rem;
+    background:#FBFAF7;
+    color:var(--ink);
+  }
+
+  input:focus, select:focus{
+    outline:2px solid var(--sage);
+    outline-offset:1px;
+    background:#fff;
+  }
+
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+
+  button{
+    width:100%;
+    margin-top:22px;
+    padding:13px;
+    background:var(--sage);
+    color:#fff;
+    font-size:1rem;
+    font-weight:600;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+
+  button:hover{ background:var(--sage-dark); }
+  button:disabled{ background:#B7BDB0; cursor:not-allowed; }
+
+  .status{
+    font-size:.82rem;
+    margin-top:10px;
+    min-height:1em;
+  }
+  .status.ok{ color:var(--sage-dark); }
+  .status.err{ color:var(--coral); }
+
+  #resultCard{ display:none; }
+
+  .bmi-number{
+    font-family:Georgia, serif;
+    font-size:3rem;
+    color:var(--coral);
+    line-height:1;
+    margin:6px 0 2px;
+  }
+
+  .bmi-label{
+    display:inline-block;
+    padding:4px 12px;
+    border-radius:20px;
+    font-size:.78rem;
+    font-weight:700;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    margin-bottom:18px;
+  }
+
+  .bmi-under{ background:#DCEAF6; color:#2C6693; }
+  .bmi-normal{ background:#DDEEDD; color:var(--sage-dark); }
+  .bmi-over{ background:#FBE7D3; color:#A05A1E; }
+  .bmi-obese{ background:#F6D9D3; color:#A0331E; }
+
+  .tips{
+    list-style:none;
+    padding:0;
+    margin:14px 0 0;
+  }
+
+  .tips li{
+    padding:9px 0 9px 22px;
+    position:relative;
+    font-size:.9rem;
+    border-bottom:1px solid var(--line);
+  }
+
+  .tips li:last-child{ border-bottom:none; }
+
+  .tips li::before{
+    content:"→";
+    position:absolute;
+    left:0;
+    color:var(--coral);
+    font-weight:700;
+  }
+
+  .calorie-box{
+    background:var(--cream);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-top:16px;
+    font-size:.9rem;
+  }
+
+  .calorie-box strong{ color:var(--sage-dark); font-size:1.1rem; }
+
+  footer{
+    text-align:center;
+    color:#8A8578;
+    font-size:.78rem;
+    margin-top:30px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Campus Health &amp; Fitness Portal</div>
+  <img src="D:\BIT32\dlsud.jpg" alt="Campus Health Logo" width="150">
+  <h1>Student Wellness Check</h1>
+  <p>Enter your baseline academic and physical metrics to evaluate your BMI range, calculated daily caloric threshold, and specific wellness advice. Results log securely to our tracking spreadsheet. Here at DLSUD, we take care of your health.</p>
+</header>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Student Information</h2>
+      <form id="wellnessForm">
+
+        <label for="studentName">Full Name</label>
+  <input type="text" id="studentName" required placeholder="Arjan Sarinas">
+      
+        <label for="schoolId">School ID Number</label>
+        <input type="text" id="schoolId" required placeholder="202330612">
+
+        <label for="email">Campus Email Address</label>
+        <input type="email" id="email" required placeholder="student@dlsud.edu.ph">
+
+        <div class="row2">
+          <div>
+            <label for="age">Age</label>
+            <input type="number" id="age" min="10" max="100" required placeholder="19">
+          </div>
+          <div>
+            <label for="department">College / Department</label>
+            <select id="department" required>
+              <option value="" disabled selected>Select Dept</option>
+              <option value="CICS">CICS</option>
+              <option value="CEAT">CEAT</option>
+              <option value="CLAC">CLAC</option>
+              <option value="CSCS">CSCS</option>
+              <option value="CBAA">CBAA</option>
+              <option value="CCJE">CCJE</option>
+              <option value="CTHM">CTHM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" min="20" max="300" step="0.1" required placeholder="60">
+          </div>
+          <div>
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" min="100" max="250" required placeholder="165">
+          </div>
+        </div>
+
+        <label for="activity">Activity Level</label>
+        <select id="activity" required>
+          <option value="" disabled selected>Select</option>
+          <option value="sedentary">Sedentary (mostly sitting, studying)</option>
+          <option value="light">Lightly Active (walking between classes, light exercise 1-3 days/week)</option>
+          <option value="moderate">Moderately Active (regular training/sports 3-5 days/week)</option>
+          <option value="active">Highly Active (intense athletics, 6-7 days/week)</option>
+          <option value="veryactive">Extremely Active (varsity athlete / physically demanding job)</option>
+        </select>
+
+        <button type="submit" id="submitBtn">Generate Metrics</button>
+        <div class="status" id="statusMsg"></div>
+      </form>
+    </div>
+
+    <div class="card" id="resultCard">
+      <h2>Your Assessment Details</h2>
+      <div>
+        <span id="bmiLabel" class="bmi-label"></span>
+        <div class="bmi-number" id="bmiNumber">--</div>
+        <div style="font-size:.82rem;color:#6B675C;">Body Mass Index</div>
+      </div>
+
+      <div class="calorie-box">
+        Estimated daily metabolic energy target: <strong id="calorieNumber">--</strong> kcal/day
+      </div>
+
+      <ul class="tips" id="tipsList"></ul>
+    </div>
+
+  </div>
+
+  <footer>System Built with HTML, CSS &amp; JavaScript · Securely Processed via Google Apps Script Engine</footer>
+</div>
+
+<script>
+
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5WYOCMzOFwd7XNXur6YR-bDdgoU829hczY-fLt5BeKg57qMXgvaabqVVHorzT1bBt/exec";
+
+const form = document.getElementById('wellnessForm');
+const submitBtn = document.getElementById('submitBtn');
+const statusMsg = document.getElementById('statusMsg');
+const resultCard = document.getElementById('resultCard');
+
+form.addEventListener('submit', async function(e){
+  e.preventDefault();
+
+
+  const studentName = document.getElementById('studentName').value.trim();
+  const schoolId   = document.getElementById('schoolId').value.trim();
+  const email      = document.getElementById('email').value.trim();
+  const age        = Number(document.getElementById('age').value);
+  const department = document.getElementById('department').value;
+  const weight     = Number(document.getElementById('weight').value); 
+  const height     = Number(document.getElementById('height').value); 
+  const activity   = document.getElementById('activity').value;
+
+  const fieldsToCheck = [studentName, schoolId, email, age, department, weight, height, activity];
+  for (let i = 0; i < fieldsToCheck.length; i++){
+    if (!fieldsToCheck[i]){
+      statusMsg.textContent = "Please fill in every field before submitting.";
+      statusMsg.className = "status err";
+      return;
+    }
+  }
+
+
+  const heightM = height / 100;
+  const bmi = weight / (heightM * heightM);
+  const bmiRounded = bmi.toFixed(1);
+
+  let category, cssClass;
+  if (bmi < 18.5){
+    category = "Underweight";
+    cssClass = "bmi-under";
+  } else if (bmi < 25){
+    category = "Normal weight";
+    cssClass = "bmi-normal";
+  } else if (bmi < 30){
+    category = "Overweight";
+    cssClass = "bmi-over";
+  } else {
+    category = "Obese";
+    cssClass = "bmi-obese";
+  }
+
+  const bmr = 10 * weight + 6.25 * height - 5 * age - 78;
+
+  let multiplier;
+  switch(activity){
+    case "sedentary":  multiplier = 1.2;   break;
+    case "light":      multiplier = 1.375; break;
+    case "moderate":   multiplier = 1.55;  break;
+    case "active":     multiplier = 1.725; break;
+    case "veryactive": multiplier = 1.9;   break;
+    default:           multiplier = 1.2;
+  }
+  const calories = Math.round(bmr * multiplier);
+
+  
+  const tipRules = [
+    { test: () => bmi < 18.5, text: "Prioritize consistent, structured macro-rich meals between heavy lectures to sustainably gain mass." },
+    { test: () => bmi >= 18.5 && bmi < 25, text: "Excellent physical benchmark. Maintain your baseline dietary composition and active intervals." },
+    { test: () => bmi >= 25 && bmi < 30, text: "Integrate more physical lifestyle choices, like utilizing standard stairs instead of campus elevators." },
+    { test: () => bmi >= 30, text: "Consider scheduling a consultation with the campus health unit for personalized dietary advice." },
+    { test: () => activity === "sedentary" || activity === "light", text: "Long hours studying? Set a periodic timer to walk, stand, or stretch for 5 minutes every hour." },
+    { test: () => true, text: "Hydration is essential for cognitive performance. Keep a reusable water bottle handy across all your classes." }
+  ];
+
+  const tips = [];
+  for (let i = 0; i < tipRules.length; i++){
+    if (tipRules[i].test()){
+      tips.push(tipRules[i].text);
+    }
+  }
+
+  // 4. Update UI
+  document.getElementById('bmiNumber').textContent = bmiRounded;
+  const bmiLabelEl = document.getElementById('bmiLabel');
+  bmiLabelEl.textContent = category;
+  bmiLabelEl.className = "bmi-label " + cssClass;
+  document.getElementById('calorieNumber').textContent = calories;
+
+  const tipsList = document.getElementById('tipsList');
+  tipsList.innerHTML = "";
+  tips.forEach(t => {
+    const li = document.createElement('li');
+    li.textContent = t;
+    tipsList.appendChild(li);
+  });
+
+  resultCard.style.display = "block";
+  submitBtn.disabled = true;
+  statusMsg.textContent = "Syncing with campus sheet database...";
+  statusMsg.className = "status";
+
+  // 5. Package data into standard URL Form Search Parameters for e.parameter
+  const formData = new URLSearchParams();
+  formData.append("studentName", studentName);
+  formData.append("schoolId", schoolId);
+  formData.append("email", email);
+  formData.append("age", age);
+  formData.append("department", department);
+  formData.append("weight", weight);
+  formData.append("height", height);
+  formData.append("activity", activity);
+  formData.append("bmi", bmiRounded);
+  formData.append("category", category);
+  formData.append("calories", calories);
+
+  // 6. Send Request
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors", 
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: formData.toString()
+    });
+    
+    statusMsg.textContent = "Data Synced! Your campus logs are successfully up to date.";
+    statusMsg.className = "status ok";
+  } catch (err) {
+    statusMsg.textContent = "Calculated locally! Spreadsheet update failed.";
+    statusMsg.className = "status err";
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
